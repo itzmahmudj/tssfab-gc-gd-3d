@@ -16,9 +16,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - name: Install Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;34.0.0" "build-tools;35.0.0"
+      - name: Install required Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${ANDROID_HOME:?Android SDK is missing from runner}"
+          manager="$(command -v sdkmanager || true)"
+          if [[ -z "$manager" ]]; then manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"; fi
+          packages=()
+          [[ -d "$ANDROID_HOME/platforms/android-35" ]] || packages+=("platforms;android-35")
+          [[ -d "$ANDROID_HOME/build-tools/34.0.0" ]] || packages+=("build-tools;34.0.0")
+          [[ -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ]] || packages+=("build-tools;35.0.0")
+          if (( ${#packages[@]} )); then "$manager" --sdk_root="$ANDROID_HOME" "${packages[@]}"; fi
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
