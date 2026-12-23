@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'io.github.itzmahmudj.tssfab.viewer'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'io.github.itzmahmudj.tssfab.viewer'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('site-assets'))
+}
+def copySite = tasks.register('copySite', Sync) {
+    from(rootProject.file('index.html'))
+    into(layout.buildDirectory.dir('site-assets'))
+}
+tasks.named('preBuild').configure { dependsOn(copySite) }
